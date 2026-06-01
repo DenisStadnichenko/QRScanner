@@ -19,8 +19,6 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.qrscanner.scanner.ScannerEvent
-import com.qrscanner.scanner.ScannerViewModel
 import com.qrscanner.ui.navigation.NavGraph
 import com.qrscanner.ui.navigation.Screen
 import com.qrscanner.ui.theme.QRScannerTheme
@@ -44,9 +42,6 @@ fun MainScreen() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
-    
-    // Scoping ViewModel to Activity to allow explicit control from NavigationBar
-    val scannerViewModel: ScannerViewModel = hiltViewModel()
 
     val items = listOf(
         NavigationItem("Scanner", Screen.Scanner.route, Icons.Default.QrCodeScanner),
@@ -63,10 +58,6 @@ fun MainScreen() {
                         label = { Text(item.label) },
                         selected = currentDestination?.hierarchy?.any { it.route == item.route } == true,
                         onClick = {
-                            if (currentDestination?.route == Screen.Scanner.route && item.route != Screen.Scanner.route) {
-                                scannerViewModel.onEvent(ScannerEvent.StopScanning)
-                            }
-
                             navController.navigate(item.route) {
                                 popUpTo(navController.graph.findStartDestination().id) {
                                     saveState = true

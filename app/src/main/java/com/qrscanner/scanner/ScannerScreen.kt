@@ -19,37 +19,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun ScannerScreen(
-    viewModel: ScannerViewModel = hiltViewModel(LocalContext.current as ViewModelStoreOwner)
+    viewModel: ScannerViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_PAUSE -> {
-                    viewModel.onEvent(ScannerEvent.StopScanning)
-                }
-                Lifecycle.Event.ON_RESUME -> {
-                    viewModel.onEvent(ScannerEvent.StartScanning)
-                }
-                else -> {}
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -75,18 +53,9 @@ fun ScannerScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(modifier = Modifier.weight(1f)) {
-            if (state.isScanning) {
-                CameraPreview(
-                    analyzer = viewModel.barcodeAnalyzer
-                )
-            } else {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = "Scanning Paused\nResult: ${state.lastScannedCode}")
-                }
-            }
+            CameraPreview(
+                analyzer = viewModel.barcodeAnalyzer
+            )
         }
 
         Button(
