@@ -1,0 +1,34 @@
+# Project-wide Gradle settings
+.gradle/
+build/
+
+# Android Studio / IntelliJ IDEA
+*.iml
+.idea/
+!.idea/codeStyles/
+!.idea/copyright/
+!.idea/compiler.xml
+!.idea/jarRepositories.xml
+!.idea/misc.xml
+!.idea/vcs.xml
+!.idea/inspectionProfiles/
+
+# Local configuration files
+local.properties
+
+# Log files
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Android artifacts
+/captures/
+
+# External native build
+.externalNativeBuild/
+.cxx/
+
+# Kotlin
+.kotlin/
